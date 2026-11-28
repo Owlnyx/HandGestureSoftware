@@ -10,6 +10,11 @@ numpy==2.2.6; python_version < "3.11"
 numpy==2.4.6; python_version == "3.11"
 numpy==2.5.4; python_version >= "3.12"
 
+# Personal gesture model (gesture_control/personal_model.py). It brings joblib with it. scikit-learn dropped
+# Python 3.10 after 1.7. A saved model only loads under the version that made it, so train again after changing this.
+scikit-learn==1.7.2; python_version < "3.11"
+scikit-learn==1.9.1; python_version >= "3.11"
+
 # This replaces opencv-python: MediaPipe depends on the contrib build, and the
 # two packages overwrite each other's cv2 files if both are installed.
 opencv-contrib-python==5.0.0.93; sys_platform != "darwin"

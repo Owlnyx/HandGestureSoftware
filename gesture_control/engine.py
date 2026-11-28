@@ -52,6 +52,10 @@ class Sampler:
         self.pinch_ratios: list[float] = []
         self.landmarks: list[np.ndarray] = []  # For drawing your recorded hand.
         self.ready_poses: list[str | None] = []
+        # For the personalised dataset (gesture_control/dataset.py): the detector's full output for
+        # every frame with a hand, and a count of the frames without one. They carry no landmarks.
+        self.hands: list[HandData] = []
+        self.no_hand_frames = 0
 
 
 class GestureEngine:
@@ -118,6 +122,7 @@ class GestureEngine:
                 sampler.pinch_ratios.append(reading.pinch_ratio)
                 sampler.landmarks.append(hand.raw_image[:, :2] * (hand.aspect, 1.0))
                 sampler.ready_poses.append(ready)
+                sampler.hands.append(hand)
             elif label_free:
                 # Your own gestures come first, in case one recorded earlier looks like a built-in pose.
                 reading.custom = (
@@ -183,6 +188,9 @@ class GestureEngine:
                         reading = self._recognize(hand)
                     else:
                         reading = None
+                        sampler = self.sampler
+                        if sampler is not None:
+                            sampler.no_hand_frames += 1
                         grace = self.cfg.stability.hand_lost_grace_s
                         if not filters_cleared and frame.timestamp - last_hand_at > grace:
                             detector.reset_filters()
